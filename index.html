@@ -79,20 +79,8 @@
     <select class="mode-select" id="photoMode">
       <option value="analyze">🔍 Анализ фото</option>
       <option value="edit_photo">🎨 Заменить фон (лицо 1:1)</option>
-    </select>
-    <button class="tool-btn" type="button" onclick="clearPhoto()">✕</button>
-  </p>
-  <p class="controls">
-    <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(this)">
-    <input type="file" id="galInput" accept="image/*" style="display:none" onchange="handleFile(this)">
-    <button class="round-btn cam-btn" type="button" onclick="document.getElementById('camInput').click()">📷</button>
-    <button class="round-btn cam-btn" type="button" onclick="document.getElementById('galInput').click()">🖼️</button>
-    <input type="text" id="textInput" placeholder="Команда или вопрос..." onkeypress="if(event.key==='Enter') sendText()">
-    <button class="round-btn mic-btn" type="button" onclick="startVoiceDialog()">🎤</button>
-    <button class="round-btn" type="button" onclick="sendText()">➤</button>
-  </p>
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxrC2osQiBCG2oOaKtelrsQSqkzrTiIEQEawdjMKlyiTmNpPrWiX-6Ya-3ryM8mnGCaaA/exec";
+    <script>
+    const SCRIPT_URL = "https://google.com";
     const stage = document.getElementById('robotStage'), hint = document.getElementById('hint'), chat = document.getElementById('chat'), input = document.getElementById('textInput'), langBtn = document.getElementById('langBtn');
     const previewBar = document.getElementById('previewBar'), previewImg = document.getElementById('previewImg'), photoMode = document.getElementById('photoMode');
     let currentLangIdx = 0, currentImgBase64 = null, currentImgMime = "image/jpeg";
@@ -100,8 +88,9 @@
     const langs = [{ code: 'ru-RU', label: '🇷🇺 RU' }, { code: 'tr-TR', label: '🇹🇷 TR' }, { code: 'en-US', label: '🇬🇧 EN' }];
 
     function updateClock() {
-      const now = new Date();
-      document.getElementById('rgbClock').innerText = now.toLocaleTimeString('ru-RU');
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById('rgbClock').innerText = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -113,11 +102,139 @@
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const max = 1400;
+          const c = document.createElement('canvas'), max = 1400;
           let w = img.width, h = img.height;
           if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
-          canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/jpeg', 0.85);
+          currentImgBase64 = dataUrl.split(',').at(1);
+          previewImg.src = dataUrl;
+          previewBar.style.display = 'flex';
+          hint.innerText = 'Фото готово!';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      el.value = '';
+    }
+
+    function clearPhoto() { currentImgBase64 = null; previewBar.style.display = 'none'; }
+    function switchLang() { currentLangIdx = (currentLangIdx + 1) % langs.length; langBtn.innerText = langs.at(currentLangIdx).label; }
+    function stopVoice() {
+      if (isRecording && mediaRecorder) { isRecording = false; clearInterval(recTimer); try { mediaRecorder.stop(); } catch(e) {} }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      stage.className = 'robot-stage'; hint.innerText = 'Остановлено';
+    }
+    function clearScreen() { input.value = ""; clearPhoto(); chat.innerHTML = '<span class="msg bot">🧹 Экран очищен!</span>'; }
+
+    async function startVoiceDialog() {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      if (isRecording) { sendText(); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream, { audioBitsPerSecond: 16000 });
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = function() {
+          stream.getTracks().forEach(t => t.stop());
+          if (!audioChunks.length) return;
+          const mime = mediaRecorder.mimeType || 'audio/webm';
+          const reader = new FileReader();
+          reader.onloadend = function() {
+            const b64 = reader.result.split(',').at(1);
+            const imgSend = currentImgBase64, prev = previewImg.src, txt = input.value.trim();
+            input.value = '';
+            addMessage(txt ? ('🎤 ' + txt) : '🎤 Голосовое сообщение', 'user', imgSend ? prev : null);
+            clearPhoto();
+            sendToBrain(txt, true, imgSend, 'image/jpeg', 'analyze', b64, mime);
+          };
+          reader.readAsDataURL(new Blob(audioChunks, { type: mime }));
+        };
+        mediaRecorder.start();
+        isRecording = true; recSeconds = 0;
+        stage.className = 'robot-stage listening';
+        hint.innerText = '🔴 Запись 0 сек... Нажмите ➤ в конце';
+        recTimer = setInterval(() => { recSeconds++; hint.innerText = '🔴 Запись ' + recSeconds + ' сек... Нажмите ➤'; }, 1000);
+      } catch (err) { alert('Разрешите микрофон: ' + err.message); }
+    }
+
+    function sendText() {
+      if (isRecording && mediaRecorder) { isRecording = false; clearInterval(recTimer); stage.className = 'robot-stage'; mediaRecorder.stop(); return; }
+      const t = input.value.trim();
+      if (!t && !currentImgBase64) return;
+      input.value = '';
+      const isGen = !currentImgBase64 && /^(нарисуй|сгенерируй фото|создай картинку)/i.test(t);
+      const mode = currentImgBase64 ? photoMode.value : (isGen ? 'edit_photo' : 'analyze');
+      const imgSend = currentImgBase64, prev = previewImg.src;
+      addMessage(t || 'Фото', 'user', imgSend ? prev : null);
+      clearPhoto();
+      if (!handlePhoneAction(t)) sendToBrain(t, false, imgSend, 'image/jpeg', mode, null, null);
+    }
+
+    function handlePhoneAction(text) {
+      if (!text) return false;
+      const l = text.toLowerCase(), waHost = "https:/" + "/wa.me/";
+      if (l.includes('открой whatsapp') || l.includes('открой ватсап')) { addMessage("Открываю WhatsApp...", 'bot'); window.location.href = waHost; return true; }
+      const wa = text.match(/(?:напиши|отправь)\s+(?:в\s+)?(?:whatsapp|ватсап)\s+(\+?\d[\d\s-]{7,15})\s+(.+)/i);
+      if (wa) { addMessage("Открываю WhatsApp...", 'bot'); window.location.href = waHost + wa.at(1).replace(/\D/g, '') + "?text=" + encodeURIComponent(wa.at(2)); return true; }
+      const sms = text.match(/(?:отправь|напиши)\s+(?:смс|sms)\s+(\+?\d[\d\s-]{7,15})\s+(.+)/i);
+      if (sms) { addMessage("Открываю SMS...", 'bot'); window.location.href = "sms:" + sms.at(1).replace(/[^\d+]/g, '') + "?body=" + encodeURIComponent(sms.at(2)); return true; }
+      const call = text.match(/(?:позвони|набери)\s+(\+?\d[\d\s-]{7,15})/i);
+      if (call) { addMessage("Набираю номер...", 'bot'); window.location.href = "tel:" + call.at(1).replace(/[^\d+]/g, ''); return true; }
+      const alarm = text.match(/будильник\s+(?:на\s+)?(\d{1,2})[:.\s-](\d{2})/i);
+      if (alarm) {
+        const hh = alarm.at(1).padStart(2, '0'), mm = alarm.at(2), now = new Date();
+        const dt = now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + "T" + hh + mm + "00";
+        const ics = "BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:" + dt + "\nSUMMARY:Будильник JARVIS\nBEGIN:VALARM\nTRIGGER:-PT0M\nACTION:DISPLAY\nDESCRIPTION:Alarm\nEND:VALARM\nEND:VEVENT\nEND:VCALENDAR";
+        addMessage("Нажмите кнопку ниже, чтобы добавить будильник " + hh + ":" + mm + ":", 'bot');
+        const a = document.createElement('a'); a.className = 'dl-btn'; a.href = 'data:text/calendar;charset=utf8,' + encodeURIComponent(ics);
+        a.download = 'alarm.ics'; a.innerText = '⏰ Установить ' + hh + ':' + mm;
+        chat.lastChild.appendChild(a);
+        return true;
+      }
+      return false;
+    }
+
+    function addMessage(text, sender, imgUrl, dlMime) {
+      const box = document.createElement('p'); box.className = 'msg ' + sender;
+      if (sender === 'user') {
+        if (text) { const sp = document.createElement('span'); sp.innerText = text; box.appendChild(sp); }
+        if (imgUrl) { const im = document.createElement('img'); im.className = 'chat-img'; im.src = imgUrl; box.appendChild(im); }
+      } else {
+        const parts = (text || "").split(String.fromCharCode(96, 96, 96));
+        for (let i = 0; i < parts.length; i++) {
+          if (i % 2 === 0 && parts.at(i).trim()) { const p = document.createElement('p'); p.innerText = parts.at(i).trim(); box.appendChild(p); }
+          else if (i % 2 === 1) {
+            let lines = parts.at(i).split('\n'), lang = (lines.at(0) && /^[a-zA-Z0-9+#-]+$/.test(lines.at(0).trim())) ? lines.shift().trim().toUpperCase() : 'CODE';
+            const code = lines.join('\n').trim(), wrap = document.createElement('p'); wrap.className = 'code-wrapper';
+            const head = document.createElement('p'); head.className = 'code-header';
+            const s = document.createElement('span'); s.innerText = lang; head.appendChild(s);
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'copy-code-btn'; btn.innerText = '📋 Копировать';
+            btn.onclick = () => { navigator.clipboard.writeText(code); btn.innerText = '✅ Готово'; };
+            head.appendChild(btn);
+            const pre = document.createElement('pre'); pre.innerText = code;
+            wrap.appendChild(head); wrap.appendChild(pre); box.appendChild(wrap);
+          }
+        }
+        if (imgUrl) {
+          const im = document.createElement('img'); im.className = 'chat-img'; im.src = imgUrl; box.appendChild(im);
+          const dl = document.createElement('a'); dl.className = 'dl-btn'; dl.href = imgUrl;
+          dl.download = 'jarvis_' + Date.now() + (dlMime === 'image/jpeg' ? '.jpg' : '.png'); dl.innerText = '💾 Скачать фото';
+          box.appendChild(dl);
+        }
+      }
+      chat.appendChild(box); chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function sendToBrain(text, withVoice, imgB64, mime, mode, audioB64, audioMime) {
+      stage.className = 'robot-stage'; hint.innerText = 'Джарвис думает...';
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ externalApp: true, text: text, image: imgB64, mimeType: mime, mode: mode, audio: audioB64, audioMime: audioMime })
+        });
+        const data = await res.json();
+        const resImg = data.image ? ('data:' + (data.mimeType || 'image/png') + ';base64,' + data.image) : null;
+        addMessage(data.reply, 'bot', resImg, data.mimeType);
 
