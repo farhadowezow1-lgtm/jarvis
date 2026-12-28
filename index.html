@@ -310,8 +310,7 @@
   </div>
 
 <script>
-  // Ваш рабочий адрес Google Apps Script (если меняли развёртывание — вставьте сюда новую ссылку /exec)
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxrC2osQiBCG2oOaKtelrsQSqkzrTiIEQEawdjMKlyiTmNpPrWiX-6Ya-3ryM8mnGCaaA/exec";
+  const SCRIPT_URL = "https://google.com";
 
   const stage = document.getElementById("robotStage");
   const hint = document.getElementById("hint");
@@ -328,7 +327,6 @@
   let currentImgBase64 = null;
   let currentImgMime = "image/jpeg";
   let isMuted = false;
-
   let mediaRecorder = null;
   let audioChunks = [];
   let isRecording = false;
@@ -337,8 +335,12 @@
 
   const langs = [
     { code: "ru-RU", label: "🇷🇺 RU" },
-    
-  }
+    { code: "tr-TR", label: "🇹🇷 TR" },
+    { code: "en-US", label: "🇬🇧 EN" }
+  ];
+
+  function switchLang() {
+
 </script>
 </body>
 </html>
