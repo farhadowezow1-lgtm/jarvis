@@ -340,7 +340,233 @@
   ];
 
   function switchLang() {
+    currentLangIdx = (currentLangIdx + 1) % langs.length;
+    langBtn.textContent = langs[currentLangIdx].label;
+  }
 
+  function toggleMute() {
+    isMuted = !isMuted;
+    muteBtn.textContent = isMuted ? "🔇" : "🔊";
+    if (isMuted && window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+
+  function clearChat() {
+    chat.innerHTML = '<div class="msg bot">Чат очищен. Готов к работе!</div>';
+    clearPhoto();
+  }
+
+  function addMsg(text, sender) {
+    const div = document.createElement("div");
+    div.className = "msg " + sender;
+    div.textContent = text;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function handleFile(el) {
+    const file = el.files && el.files[0];
+    if (!file) return;
+    currentImgMime = file.type || "image/jpeg";
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      previewImg.src = e.target.result;
+      currentImgBase64 = e.target.result.split(",")[1];
+      previewBar.style.display = "flex";
+      hint.textContent = "Фото готово. Напишите задачу или нажмите ➤";
+    };
+    reader.readAsDataURL(file);
+    el.value = "";
+  }
+
+  function clearPhoto() {
+    currentImgBase64 = null;
+    previewImg.src = "";
+    previewBar.style.display = "none";
+  }
+
+  function checkPhoneCommand(text) {
+    const low = text.toLowerCase();
+    const digits = text.replace(/[^\d+]/g, "");
+    if (low.includes("whatsapp") || low.includes("ватсап")) {
+      if (digits.length >= 10) {
+        window.open("https://wa.me" + digits.replace("+", ""), "_blank");
+        return "Открываю WhatsApp для номера " + digits;
+      }
+      window.open("https://wa.me", "_blank");
+      return "Открываю WhatsApp...";
+    }
+    if (low.startsWith("позвони") || low.startsWith("звонок") || low.startsWith("ara ")) {
+      if (digits.length >= 5) {
+        window.location.href = "tel:" + digits;
+        return "Набираю номер " + digits;
+      }
+    }
+    if (low.startsWith("смс") || low.startsWith("sms")) {
+      if (digits.length >= 5) {
+        window.location.href = "sms:" + digits;
+        return "Открываю SMS для " + digits;
+      }
+    }
+    return null;
+  }
+
+  async function sendText() {
+    if (isBusy) return;
+    const text = input.value.trim();
+    if (!text && !currentImgBase64) return;
+
+    const userDisplay = text || (photoMode.value === "edit_photo" ? "🎨 Заменить фон на фото" : "🔍 Проанализируй фото");
+    addMsg(userDisplay, "user");
+    input.value = "";
+
+    const localCmd = text ? checkPhoneCommand(text) : null;
+    if (localCmd && !currentImgBase64) {
+      addMsg(localCmd, "bot");
+      speak(localCmd);
+      return;
+    }
+
+    const payload = {
+      text: text,
+      lang: langs[currentLangIdx].code,
+      mode: currentImgBase64 ? photoMode.value : "chat",
+      image: currentImgBase64,
+      mimeType: currentImgMime
+    };
+
+    clearPhoto();
+    await sendToServer(payload);
+  }
+
+  async function startVoiceDialog() {
+    if (isBusy) return;
+
+    if (isRecording && mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+      isRecording = false;
+      micBtn.classList.remove("recording");
+      stage.classList.remove("listening");
+      hint.textContent = "Обработка голоса...";
+      return;
+    }
+
+    if (isRecording) return;
+
+    try {
+      audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : "audio/mp4";
+
+      mediaRecorder = new MediaRecorder(audioStream, { mimeType });
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = async () => {
+        if (audioStream) {
+          audioStream.getTracks().forEach((t) => t.stop());
+          audioStream = null;
+        }
+
+        const blob = new Blob(audioChunks, { type: mimeType });
+        audioChunks = [];
+
+        if (blob.size < 500) {
+          hint.textContent = "Запись слишком короткая. Попробуйте снова.";
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const base64Audio = reader.result.split(",")[1];
+          const payload = {
+            audio: base64Audio,
+            audioMime: mimeType.split(";")[0],
+            lang: langs[currentLangIdx].code,
+            mode: currentImgBase64 ? photoMode.value : "voice",
+            image: currentImgBase64,
+            mimeType: currentImgMime
+          };
+          clearPhoto();
+          await sendToServer(payload);
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      mediaRecorder.start();
+      isRecording = true;
+      micBtn.classList.add("recording");
+      stage.classList.add("listening");
+      hint.textContent = "Слушаю... Нажмите 🎤 или робота для отправки";
+    } catch (err) {
+      isRecording = false;
+      hint.textContent = "Нет доступа к микрофону. Разрешите микрофон в браузере.";
+    }
+  }
+
+  async function sendToServer(payload) {
+    isBusy = true;
+    stage.classList.add("thinking");
+    hint.textContent = "JARVIS обрабатывает запрос...";
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) throw new Error("Код ответа сервера: " + response.status);
+
+      const raw = await response.text();
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch (e) {
+        throw new Error("Ответ сервера не распознан. Проверьте права 'Все' в Google Apps Script.");
+      }
+
+      if (data.userText) addMsg(data.userText, "user");
+
+      if (data.imageUrl || data.editedImage) {
+        const imgDiv = document.createElement("div");
+        imgDiv.className = "msg bot";
+        const img = document.createElement("img");
+        img.src = data.imageUrl || ("data:image/png;base64," + data.editedImage);
+        img.style.maxWidth = "100%";
+        img.style.borderRadius = "12px";
+        imgDiv.appendChild(img);
+        chat.appendChild(imgDiv);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      const answer = data.reply || data.text || data.answer || (data.error ? "Ошибка: " + data.error : "Готово.");
+      addMsg(answer, "bot");
+      speak(answer);
+
+    } catch (err) {
+      addMsg("⚠️ Ошибка связи: " + err.message, "bot");
+    } finally {
+      isBusy = false;
+      stage.classList.remove("thinking");
+      hint.textContent = "Нажмите на робота или 🎤 для записи голоса";
+    }
+  }
+
+  function speak(text) {
+    if (isMuted || !window.speechSynthesis || !text) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = langs[currentLangIdx].code;
+    window.speechSynthesis.speak(utter);
+  }
 </script>
 </body>
 </html>
