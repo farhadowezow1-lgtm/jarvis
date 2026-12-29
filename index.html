@@ -6,301 +6,52 @@
   <title>JARVIS 3D ULTIMATE</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      background: radial-gradient(circle at top, #132847 0%, #070d18 100%);
-      color: #ffffff;
-      height: 100dvh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px;
-      border-bottom: 1px solid rgba(0, 243, 255, 0.18);
-      background: rgba(7, 13, 24, 0.94);
-      gap: 4px;
-    }
-    .brand {
-      font-weight: 800;
-      font-size: 13px;
-      color: #00f3ff;
-      text-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
-      white-space: nowrap;
-    }
+    body { background: radial-gradient(circle at top, #132847 0%, #070d18 100%); color: #fff; height: 100dvh; width: 100%; display: flex; flex-direction: column; overflow: hidden; }
+    .header { display: flex; align-items: center; justify-content: space-between; padding: 8px; border-bottom: 1px solid rgba(0, 243, 255, 0.18); background: rgba(7, 13, 24, 0.94); gap: 4px; }
+    .brand { font-weight: 800; font-size: 13px; color: #00f3ff; text-shadow: 0 0 10px rgba(0, 243, 255, 0.6); white-space: nowrap; }
     .header-actions { display: flex; gap: 4px; align-items: center; }
-    .pill-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(0, 243, 255, 0.35);
-      color: #fff;
-      padding: 4px 6px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .pill-btn.active {
-      background: rgba(0, 255, 136, 0.22);
-      border-color: #00ff88;
-      color: #00ff88;
-    }
-    .icon-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.07);
-      color: #fff;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .robot-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 10px 8px 4px;
-      flex-shrink: 0;
-      perspective: 600px;
-    }
-    .robot-stage {
-      width: 104px;
-      height: 100px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      cursor: pointer;
-      animation: float3d 3.5s ease-in-out infinite;
-    }
-    @keyframes float3d {
-      0%, 100% { transform: translateY(0px) rotateY(-4deg); }
-      50% { transform: translateY(-5px) rotateY(4deg); }
-    }
-    .energy-ring {
-      position: absolute;
-      bottom: -4px;
-      width: 80px;
-      height: 14px;
-      border-radius: 50%;
-      border: 2px solid rgba(0, 243, 255, 0.4);
-      box-shadow: 0 0 14px rgba(0, 243, 255, 0.4);
-      animation: ringPulse 2s infinite;
-    }
-    @keyframes ringPulse {
-      0%, 100% { transform: scale(0.95); opacity: 0.5; }
-      50% { transform: scale(1.08); opacity: 1; }
-    }
-    .antenna {
-      width: 4px;
-      height: 14px;
-      background: #00f3ff;
-      position: relative;
-    }
-    .antenna::before {
-      content: "";
-      position: absolute;
-      top: -5px;
-      left: -4px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #00f3ff;
-      box-shadow: 0 0 12px #00f3ff;
-    }
-    .robot-head {
-      width: 90px;
-      height: 68px;
-      background: linear-gradient(145deg, #2e3b4e, #151c28);
-      border: 2px solid #4c607a;
-      border-radius: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
-      position: relative;
-    }
-    .robot-head::before, .robot-head::after {
-      content: "";
-      position: absolute;
-      width: 8px;
-      height: 26px;
-      background: #354459;
-      border-radius: 4px;
-    }
+    .pill-btn { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(0, 243, 255, 0.35); color: #fff; padding: 4px 6px; border-radius: 12px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .pill-btn.active { background: rgba(0, 255, 136, 0.22); border-color: #00ff88; color: #00ff88; }
+    .icon-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.07); color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .robot-area { display: flex; flex-direction: column; align-items: center; padding: 10px 8px 4px; flex-shrink: 0; perspective: 600px; }
+    .robot-stage { width: 104px; height: 100px; position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; animation: float3d 3.5s ease-in-out infinite; }
+    @keyframes float3d { 0%, 100% { transform: translateY(0px) rotateY(-4deg); } 50% { transform: translateY(-5px) rotateY(4deg); } }
+    .energy-ring { position: absolute; bottom: -4px; width: 80px; height: 14px; border-radius: 50%; border: 2px solid rgba(0, 243, 255, 0.4); box-shadow: 0 0 14px rgba(0, 243, 255, 0.4); animation: ringPulse 2s infinite; }
+    @keyframes ringPulse { 0%, 100% { transform: scale(0.95); opacity: 0.5; } 50% { transform: scale(1.08); opacity: 1; } }
+    .antenna { width: 4px; height: 14px; background: #00f3ff; position: relative; }
+    .antenna::before { content: ""; position: absolute; top: -5px; left: -4px; width: 12px; height: 12px; border-radius: 50%; background: #00f3ff; box-shadow: 0 0 12px #00f3ff; }
+    .robot-head { width: 90px; height: 68px; background: linear-gradient(145deg, #2e3b4e, #151c28); border: 2px solid #4c607a; border-radius: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6); position: relative; }
+    .robot-head::before, .robot-head::after { content: ""; position: absolute; width: 8px; height: 26px; background: #354459; border-radius: 4px; }
     .robot-head::before { left: -10px; }
     .robot-head::after { right: -10px; }
-    .visor {
-      width: 70px;
-
-height: 44px;
-      background: #060b14;
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 1px solid rgba(0, 243, 255, 0.35);
-    }
+    .visor { width: 70px; height: 44px; background: #060b14; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid rgba(0, 243, 255, 0.35); }
     .eyes { display: flex; gap: 14px; }
-    .eye {
-      width: 13px;
-      height: 13px;
-      background: #00f3ff;
-      border-radius: 50%;
-      box-shadow: 0 0 10px #00f3ff;
-      animation: blink 4.5s infinite;
-    }
-    @keyframes blink {
-      0%, 94%, 100% { transform: scaleY(1); }
-      97% { transform: scaleY(0.1); }
-    }
-    .mouth {
-      width: 22px;
-      height: 4px;
-      background: #00f3ff;
-      border-radius: 4px;
-      box-shadow: 0 0 8px #00f3ff;
-    }
-    .robot-stage.listening .eye,
-    .robot-stage.listening .mouth,
-    .robot-stage.listening .antenna::before {
-      background: #ff2a5f;
-      box-shadow: 0 0 16px #ff2a5f;
-    }
+    .eye { width: 13px; height: 13px; background: #00f3ff; border-radius: 50%; box-shadow: 0 0 10px #00f3ff; animation: blink 4.5s infinite; }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+    .mouth { width: 22px; height: 4px; background: #00f3ff; border-radius: 4px; box-shadow: 0 0 8px #00f3ff; }
+    .robot-stage.listening .eye, .robot-stage.listening .mouth, .robot-stage.listening .antenna::before { background: #ff2a5f; box-shadow: 0 0 16px #ff2a5f; }
     .robot-stage.listening .energy-ring { border-color: #ff2a5f; }
-    .robot-stage.thinking .eye {
-      background: #ffbb00;
-      box-shadow: 0 0 16px #ffbb00;
-      animation: pulse 0.5s infinite alternate;
-    }
-    .robot-stage.speaking .mouth {
-      height: 10px;
-      border-radius: 8px;
-      animation: talk 0.25s infinite alternate;
-    }
+    .robot-stage.thinking .eye { background: #ffbb00; box-shadow: 0 0 16px #ffbb00; animation: pulse 0.5s infinite alternate; }
+    .robot-stage.speaking .mouth { height: 10px; border-radius: 8px; animation: talk 0.25s infinite alternate; }
     @keyframes talk { from { height: 4px; width: 18px; } to { height: 10px; width: 26px; } }
     @keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }
-    #hint {
-      margin-top: 6px;
-      font-size: 11px;
-      color: #8fa3bf;
-      text-align: center;
-    }
-    .chat-box {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .msg {
-      max-width: 88%;
-      padding: 10px 13px;
-      border-radius: 15px;
-      font-size: 14px;
-      line-height: 1.45;
-      word-wrap: break-word;
-    }
-    .msg.bot {
-      align-self: flex-start;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #eef5ff;
-    }
-    .msg.user {
-      align-self: flex-end;
-      background: rgba(0, 243, 255, 0.16);
-      border: 1px solid rgba(0, 243, 255, 0.35);
-      color: #ffffff;
-    }
-    .preview-bar {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      background: rgba(15, 27, 46, 0.95);
-      border-top: 1px solid rgba(0, 243, 255, 0.2);
-    }
-    .preview-bar img {
-      width: 38px;
-      height: 38px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid #00f3ff;
-    }
-    .mode-select {
-      flex: 1;
-      background: #17263d;
-      color: #fff;
-      border: 1px solid rgba(0, 243, 255, 0.35);
-      border-radius: 8px;
-      padding: 6px;
-      font-size: 12px;
-    }
-    .tool-btn {
-      background: rgba(255, 65, 65, 0.25);
-      color: #ff8585;
-      border: 1px solid rgba(255, 65, 65, 0.4);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 8px 6px 14px;
-      background: rgba(7, 13, 24, 0.96);
-      border-top: 1px solid rgba(0, 243, 255, 0.18);
-    }
-    .round-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid rgba(0, 243, 255, 0.35);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-    .round-btn.recording {
-      background: #ff2a5f;
-      border-color: #ff2a5f;
-      box-shadow: 0 0 14px rgba(255, 42, 95, 0.8);
-    }
-    #textInput {
-      flex: 1;
-      min-width: 0;
-      height: 36px;
-      border-radius: 18px;
-      border: 1px solid rgba(0, 243, 255, 0.3);
-      background: rgba(255, 255, 255, 0.07);
-      color: #fff;
-      padding: 0 11px;
-      font-size: 14px;
-      outline: none;
-    }
-    #textInput::placeholder { color: #7e92ad; }
+    #hint { margin-top: 6px; font-size: 11px; color: #8fa3bf; text-align: center; }
+    .chat-box { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 88%; padding: 10px 13px; border-radius: 15px; font-size: 14px; line-height: 1.45; word-wrap: break-word; }
+    .msg.bot { align-self: flex-start; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); color: #eef5ff; }
+    .msg.user { align-self: flex-end; background: rgba(0, 243, 255, 0.16); border: 1px solid rgba(0, 243, 255, 0.35); color: #fff; }
+    .preview-bar { display: none; align-items: center; gap: 6px; padding: 6px 10px; background: rgba(15, 27, 46, 0.95); border-top: 1px solid rgba(0, 243, 255, 0.2); }
+    .preview-bar img { width: 38px; height: 38px; object-fit: cover; border-radius: 8px; border: 1px solid #00f3ff; }
+    .mode-select { flex: 1; background: #17263d; color: #fff; border: 1px solid rgba(0, 243, 255, 0.35); border-radius: 8px; padding: 6px; font-size: 12px; }
+    .tool-btn { background: rgba(255, 65, 65, 0.25); color: #ff8585; border: 1px solid rgba(255, 65, 65, 0.4); border-radius: 8px; padding: 6px 9px; font-weight: bold; cursor: pointer; }
+    .controls { display: flex; align-items: center; gap: 5px; padding: 8px 6px 14px; background: rgba(7, 13, 24, 0.96); border-top: 1px solid rgba(0, 243, 255, 0.18); }
+    .round-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(0, 243, 255, 0.35); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; }
+    .round-btn.recording { background: #ff2a5f; border-color: #ff2a5f; box-shadow: 0 0 14px rgba(255, 42, 95, 0.8); }
+    #textInput { flex: 1; min-width: 0; height: 36px; border-radius: 18px; border: 1px solid rgba(0, 243, 255, 0.3); background: rgba(255, 255, 255, 0.07); color: #fff; padding: 0 11px; font-size: 14px; outline: none; }
   </style>
 </head>
 <body>
-
-<div class="header">
+  <div class="header">
     <div class="brand">JARVIS</div>
     <div class="header-actions">
       <button class="pill-btn" id="devBtn" type="button" onclick="switchDevice()">📱 Т1</button>
@@ -310,77 +61,44 @@ height: 44px;
       <button class="icon-btn" type="button" onclick="clearChat()">🧹</button>
     </div>
   </div>
-
   <div class="robot-area">
     <div class="robot-stage" id="robotStage" onclick="startVoiceDialog()">
       <div class="antenna"></div>
-      <div class="robot-head">
-        <div class="visor">
-          <div class="eyes">
-            <span class="eye"></span>
-            <span class="eye"></span>
-          </div>
-          <span class="mouth"></span>
-        </div>
-      </div>
+      <div class="robot-head"><div class="visor"><div class="eyes"><span class="eye"></span><span class="eye"></span></div><span class="mouth"></span></div></div>
       <div class="energy-ring"></div>
     </div>
     <p id="hint">Нажмите на робота или 🎤 (🔄 — непрерывный диалог)</p>
   </div>
-
-  <div class="chat-box" id="chat">
-    <div class="msg bot">Системы 3D активны! Профили 📱 Т1/Т2, непрерывный диалог 🔄 и голосовые команды готовы.</div>
-  </div>
-
+  <div class="chat-box" id="chat"><div class="msg bot">Системы 3D активны! Профили 📱 Т1/Т2, непрерывный диалог 🔄 и голосовые команды готовы.</div></div>
   <div class="preview-bar" id="previewBar">
     <img id="previewImg" src="" alt="preview">
-    <select class="mode-select" id="photoMode">
-      <option value="analyze">🔍 Анализ фото</option>
-      <option value="edit_photo">🎨 Заменить фон (лицо 1:1)</option>
-    </select>
+    <select class="mode-select" id="photoMode"><option value="analyze">🔍 Анализ фото</option><option value="edit_photo">🎨 Заменить фон (лицо 1:1)</option></select>
     <button class="tool-btn" type="button" onclick="clearPhoto()">✕</button>
   </div>
-
   <div class="controls">
     <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(this)">
     <input type="file" id="galInput" accept="image/*" style="display:none" onchange="handleFile(this)">
     <button class="round-btn" type="button" onclick="document.getElementById('camInput').click()">📷</button>
     <button class="round-btn" type="button" onclick="document.getElementById('galInput').click()">🖼</button>
-  
-<input type="text" id="textInput" placeholder="Команда или вопрос..." onkeypress="if(event.key==='Enter') sendText()">
+    <input type="text" id="textInput" placeholder="Команда или вопрос..." onkeypress="if(event.key==='Enter') sendText()">
     <button class="round-btn" id="micBtn" type="button" onclick="startVoiceDialog()">🎤</button>
     <button class="round-btn" type="button" onclick="sendText()">➤</button>
   </div>
-
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxrC2osQiBCG2oOaKtelrsQSqkzrTiIEQEawdjMKlyiTmNpPrWiX-6Ya-3ryM8mnGCaaA/exec";
 
-  const stage = document.getElementById("robotStage");
-  const hint = document.getElementById("hint");
-  const chat = document.getElementById("chat");
-  const input = document.getElementById("textInput");
-  const langBtn = document.getElementById("langBtn");
-  const muteBtn = document.getElementById("muteBtn");
-  const micBtn = document.getElementById("micBtn");
-  const autoBtn = document.getElementById("autoBtn");
-  const devBtn = document.getElementById("devBtn");
-  const previewBar = document.getElementById("previewBar");
-  const previewImg = document.getElementById("previewImg");
-  const photoMode = document.getElementById("photoMode");
+  const stage = document.getElementById("robotStage"), hint = document.getElementById("hint"), chat = document.getElementById("chat"), input = document.getElementById("textInput"), langBtn = document.getElementById("langBtn"), muteBtn = document.getElementById("muteBtn"), micBtn = document.getElementById("micBtn"), autoBtn = document.getElementById("autoBtn"), devBtn = document.getElementById("devBtn"), previewBar = document.getElementById("previewBar"), previewImg = document.getElementById("previewImg"), photoMode = document.getElementById("photoMode");
 
   let deviceSlot = localStorage.getItem("jarvis_slot") || "PHONE_1";
   let uniqueBrowserId = localStorage.getItem("jarvis_uid");
-  if (!uniqueBrowserId) {
-    uniqueBrowserId = "UID_" + Math.random().toString(36).substring(2, 10);
-    localStorage.setItem("jarvis_uid", uniqueBrowserId);
-  }
+  if (!uniqueBrowserId) { uniqueBrowserId = "UID_" + Math.random().toString(36).substring(2, 10); localStorage.setItem("jarvis_uid", uniqueBrowserId); }
   devBtn.textContent = deviceSlot === "PHONE_1" ? "📱 Т1" : "📱 Т2";
 
   function switchDevice() {
     deviceSlot = deviceSlot === "PHONE_1" ? "PHONE_2" : "PHONE_1";
     localStorage.setItem("jarvis_slot", deviceSlot);
     devBtn.textContent = deviceSlot === "PHONE_1" ? "📱 Т1" : "📱 Т2";
-    addMsg("Выбран профиль: " + (deviceSlot === "PHONE_1" ? "Телефон 1 (Т1)" : "Телефон 2 (Т2)"), "bot");
+    addMsg("Профиль: " + (deviceSlot === "PHONE_1" ? "Телефон 1 (Т1)" : "Телефон 2 (Т2)"), "bot");
   }
 
   let autoLoop = false;
@@ -391,119 +109,33 @@ height: 44px;
     if (!autoLoop && isRecording && mediaRecorder) mediaRecorder.stop();
   }
 
-  let currentLangIdx = 0;
-  let currentImgBase64 = null;
-  let currentImgMime = "image/jpeg";
-  let isMuted = false;
-  let mediaRecorder = null;
-  let audioChunks = [];
-  let isRecording = false;
-  let audioStream = null;
-  let isBusy = false;
+  let currentLangIdx = 0, currentImgBase64 = null, currentImgMime = "image/jpeg", isMuted = false, mediaRecorder = null, audioChunks = [], isRecording = false, audioStream = null, isBusy = false;
+  const langs = [{ code: "ru-RU", label: "🇷🇺 RU" }, { code: "tr-TR", label: "🇹🇷 TR" }, { code: "en-US", label: "🇬🇧 EN" }];
 
-  const langs = [
-    { code: "ru-RU", label: "🇷🇺 RU" },
-    { code: "tr-TR", label: "🇹🇷 TR" },
-    { code: "en-US", label: "🇬🇧 EN" }
-  ];
-
-  function switchLang() {
-    currentLangIdx = (currentLangIdx + 1) % langs.length;
-    langBtn.textContent = langs[currentLangIdx].label;
-  }
-
-  function toggleMute() {
-    isMuted = !isMuted;
-    muteBtn.textContent = isMuted ? "🔇" : "🔊";
-    if (isMuted && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-      stage.classList.remove("speaking");
-    }
-  }
-
-  function clearChat() {
-    chat.innerHTML = '<div class="msg bot">Чат очищен. Готов к работе!</div>';
-    clearPhoto();
-  }
-
-  function addMsg(text, sender) {
-    const div = document.createElement("div");
-    div.className = "msg " + sender;
-    div.textContent = text;
-    chat.appendChild(div);
-    chat.scrollTop = chat.scrollHeight;
-  }
+  function switchLang() { currentLangIdx = (currentLangIdx + 1) % langs.length; langBtn.textContent = langs[currentLangIdx].label; }
+  function toggleMute() { isMuted = !isMuted; muteBtn.textContent = isMuted ? "🔇" : "🔊"; if (isMuted && window.speechSynthesis) { window.speechSynthesis.cancel(); stage.classList.remove("speaking"); } }
+  function clearChat() { chat.innerHTML = '<div class="msg bot">Чат очищен. Готов к работе!</div>'; clearPhoto(); }
+  function addMsg(text, sender) { const div = document.createElement("div"); div.className = "msg " + sender; div.textContent = text; chat.appendChild(div); chat.scrollTop = chat.scrollHeight; }
 
   function handleFile(el) {
-    const file = el.files && el.files[0];
-    if (!file) return;
+    const file = el.files && el.files[0]; if (!file) return;
     currentImgMime = file.type || "image/jpeg";
     const reader = new FileReader();
-    reader.onload = function(e) {
-      previewImg.src = e.target.result;
-      currentImgBase64 = e.target.result.split(",")[1];
-      previewBar.style.display = "flex";
-      hint.textContent = "Фото готово. Напишите задачу или нажмите ➤";
-    };
-    reader.readAsDataURL(file);
-    el.value = "";
+    reader.onload = function(e) { previewImg.src = e.target.result; currentImgBase64 = e.target.result.split(",")[1]; previewBar.style.display = "flex"; hint.textContent = "Фото готово. Напишите задачу или нажмите ➤"; };
+    reader.readAsDataURL(file); el.value = "";
   }
-
-  function clearPhoto() {
-    currentImgBase64 = null;
-    previewImg.src = "";
-    previewBar.style.display = "none";
-  }
+  function clearPhoto() { currentImgBase64 = null; previewImg.src = ""; previewBar.style.display = "none"; }
 
   function checkPhoneCommand(text) {
     if (!text) return null;
-    const low = text.toLowerCase().trim();
-    const digits = text.replace(/[^\d+]/g, "");
-
-if (low.includes("whatsapp") || low.includes("ватсап")) {
-      if (digits.length >= 10) {
-        window.open("https://wa.me" + digits.replace("+", ""), "_blank");
-        return "Открываю WhatsApp для номера " + digits;
-      }
-      window.open("https://wa.me", "_blank");
-      return "Открываю WhatsApp...";
-    }
-    if (low.startsWith("позвони")  low.startsWith("звонок")  low.startsWith("ara ")) {
-      if (digits.length >= 5) {
-        window.location.href = "tel:" + digits;
-        return "Набираю номер " + digits;
-      }
-    }
-    if (low.startsWith("смс") || low.startsWith("sms")) {
-      if (digits.length >= 5) {
-        window.location.href = "sms:" + digits;
-        return "Открываю SMS для " + digits;
-      }
-    }
-    if (low.startsWith("открой youtube")  low.startsWith("включи youtube")  low.startsWith("ютуб ")) {
-      const q = low.replace(/^(открой youtube|включи youtube|ютуб)\s*/i, "").trim();
-      const url = q ? "https://youtube.com" + encodeURIComponent(q) : "https://youtube.com";
-      window.open(url, "_blank");
-      return q ? "Ищу в YouTube: " + q : "Открываю YouTube...";
-    }
-    if (low.startsWith("карта ")  low.startsWith("маршрут ")  low.startsWith("найди на карте ")) {
-      const place = low.replace(/^(карта|маршрут|найди на карте)\s*/i, "").trim();
-      window.open("https://google.com" + encodeURIComponent(place), "_blank");
-      return "Открываю карту: " + place;
-    }
-    if (low.startsWith("найди в интернете ")  low.startsWith("погугли ")  low.startsWith("поиск ")) {
-      const q = low.replace(/^(найди в интернете|погугли|поиск)\s*/i, "").trim();
-      window.open("https://google.com" + encodeURIComponent(q), "_blank");
-      return "Ищу в Google: " + q;
-    }
-    if (low.startsWith("таймер")) {
-      const mins = parseInt(digits, 10) || 1;
-      setTimeout(() => {
-        alert("⏰ JARVIS: Таймер на " + mins + " мин. завершён!");
-        speak("Патрон, таймер на " + mins + " минут завершён!");
-      }, mins * 60000);
-      return "Таймер установлен на " + mins + " мин.";
-    }
+    const low = text.toLowerCase().trim(), digits = text.replace(/[^\d+]/g, "");
+    if (low.includes("whatsapp") || low.includes("ватсап")) { window.open(digits.length >= 10 ? "https://wa.me" + digits.replace("+", "") : "https://wa.me", "_blank"); return "Открываю WhatsApp..."; }
+    if ((low.startsWith("позвони") || low.startsWith("звонок") || low.startsWith("ara ")) && digits.length >= 5) { window.location.href = "tel:" + digits; return "Набираю номер " + digits; }
+    if ((low.startsWith("смс") || low.startsWith("sms")) && digits.length >= 5) { window.location.href = "sms:" + digits; return "Открываю SMS для " + digits; }
+    if (low.startsWith("открой youtube") || low.startsWith("включи youtube") || low.startsWith("ютуб ")) { const q = low.replace(/^(открой youtube|включи youtube|ютуб)\s*/i, "").trim(); window.open(q ? "https://youtube.com" + encodeURIComponent(q) : "https://youtube.com", "_blank"); return q ? "Ищу в YouTube: " + q : "Открываю YouTube..."; }
+    if (low.startsWith("карта ") || low.startsWith("маршрут ") || low.startsWith("найди на карте ")) { const place = low.replace(/^(карта|маршрут|найди на карте)\s*/i, "").trim(); window.open("https://google.com" + encodeURIComponent(place), "_blank"); return "Открываю карту: " + place; }
+    if (low.startsWith("найди в интернете ") || low.startsWith("погугли ") || low.startsWith("поиск ")) { const q = low.replace(/^(найди в интернете|погугли|поиск)\s*/i, "").trim(); window.open("https://google.com" + encodeURIComponent(q), "_blank"); return "Ищу в Google: " + q; }
+    if (low.startsWith("таймер")) { const mins = parseInt(digits, 10) || 1; setTimeout(() => { alert("⏰ Таймер на " + mins + " мин. завершён!"); speak("Таймер на " + mins + " минут завершён!"); }, mins * 60000); return "Таймер установлен на " + mins + " мин."; }
     return null;
   }
 
@@ -511,165 +143,71 @@ if (low.includes("whatsapp") || low.includes("ватсап")) {
     if (isBusy) return;
     const text = input.value.trim();
     if (!text && !currentImgBase64) return;
-    const userDisplay = text || (photoMode.value === "edit_photo" ? "🎨 Заменить фон на фото" : "🔍 Проанализируй фото");
-    addMsg(userDisplay, "user");
+    addMsg(text || (photoMode.value === "edit_photo" ? "🎨 Заменить фон" : "🔍 Анализ фото"), "user");
     input.value = "";
-
     const localCmd = text ? checkPhoneCommand(text) : null;
-    if (localCmd && !currentImgBase64) {
-      addMsg(localCmd, "bot");
-      speak(localCmd);
-      return;
-    }
-
-    const payload = {
-      externalApp: true,
-      deviceId: deviceSlot + "_" + uniqueBrowserId,
-      text: text,
-      lang: langs[currentLangIdx].code,
-      mode: currentImgBase64 ? photoMode.value : "chat",
-      image: currentImgBase64,
-      mimeType: currentImgMime
-    };
+    if (localCmd && !currentImgBase64) { addMsg(localCmd, "bot"); speak(localCmd); return; }
+    const payload = { externalApp: true, deviceId: deviceSlot + "_" + uniqueBrowserId, text: text, lang: langs[currentLangIdx].code, mode: currentImgBase64 ? photoMode.value : "chat", image: currentImgBase64, mimeType: currentImgMime };
     clearPhoto();
     await sendToServer(payload);
   }
 
   async function startVoiceDialog() {
     if (isBusy) return;
-    if (isRecording && mediaRecorder && mediaRecorder.state === "recording") {
-      mediaRecorder.stop();
-      isRecording = false;
-      micBtn.classList.remove("recording");
-      stage.classList.remove("listening");
-      hint.textContent = "Обработка голоса...";
-      return;
-    }
+    if (isRecording && mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); isRecording = false; micBtn.classList.remove("recording"); stage.classList.remove("listening"); hint.textContent = "Обработка голоса..."; return; }
     if (isRecording) return;
-
     try {
       audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       audioChunks = [];
-      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-        ? "audio/webm;codecs=opus"
-        : MediaRecorder.isTypeSupported("audio/webm")
-        ? "audio/webm"
-        : "audio/mp4";
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4");
       mediaRecorder = new MediaRecorder(audioStream, { mimeType });
-
-      mediaRecorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) audioChunks.push(e.data);
-      };
-
-mediaRecorder.onstop = async () => {
-        if (audioStream) {
-          audioStream.getTracks().forEach((t) => t.stop());
-          audioStream = null;
-        }
+      mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = async () => {
+        if (audioStream) { audioStream.getTracks().forEach((t) => t.stop()); audioStream = null; }
         const blob = new Blob(audioChunks, { type: mimeType });
         audioChunks = [];
-        if (blob.size < 500) {
-          hint.textContent = "Запись слишком короткая. Попробуйте снова.";
-          return;
-        }
+        if (blob.size < 500) { hint.textContent = "Запись слишком короткая."; return; }
         const reader = new FileReader();
         reader.onloadend = async () => {
-          const base64Audio = reader.result.split(",")[1];
-          const payload = {
-            externalApp: true,
-            deviceId: deviceSlot + "_" + uniqueBrowserId,
-            audio: base64Audio,
-            audioMime: mimeType.split(";")[0],
-            lang: langs[currentLangIdx].code,
-            mode: currentImgBase64 ? photoMode.value : "voice",
-            image: currentImgBase64,
-            mimeType: currentImgMime
-          };
+          const payload = { externalApp: true, deviceId: deviceSlot + "_" + uniqueBrowserId, audio: reader.result.split(",")[1], audioMime: mimeType.split(";")[0], lang: langs[currentLangIdx].code, mode: currentImgBase64 ? photoMode.value : "voice", image: currentImgBase64, mimeType: currentImgMime };
           clearPhoto();
           await sendToServer(payload);
         };
         reader.readAsDataURL(blob);
       };
-
-      mediaRecorder.start();
-      isRecording = true;
-      micBtn.classList.add("recording");
-      stage.classList.add("listening");
-      hint.textContent = "Слушаю... Нажмите 🎤 или робота для отправки";
-    } catch (err) {
-      isRecording = false;
-      hint.textContent = "Нет доступа к микрофону. Разрешите микрофон в браузере.";
-    }
+      mediaRecorder.start(); isRecording = true; micBtn.classList.add("recording"); stage.classList.add("listening"); hint.textContent = "Слушаю... Нажмите 🎤 для отправки";
+    } catch (err) { isRecording = false; hint.textContent = "Нет доступа к микрофону."; }
   }
 
   async function sendToServer(payload) {
-    isBusy = true;
-    stage.classList.add("thinking");
-    hint.textContent = "JARVIS обрабатывает запрос...";
-
+    isBusy = true; stage.classList.add("thinking"); hint.textContent = "JARVIS думает...";
     try {
-      const response = await fetch(SCRIPT_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      if (!response.ok) throw new Error("Код ответа сервера: " + response.status);
-      const raw = await response.text();
-      let data;
-      try {
-        data = JSON.parse(raw);
-      } catch (e) {
-        throw new Error("Ответ сервера не распознан.");
-      }
-
+      const response = await fetch(SCRIPT_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = JSON.parse(await response.text());
       if (data.userText) {
         addMsg(data.userText, "user");
         const voiceCmd = checkPhoneCommand(data.userText);
-        if (voiceCmd) {
-          addMsg(voiceCmd, "bot");
-          speak(voiceCmd);
-          return;
-        }
+        if (voiceCmd) { addMsg(voiceCmd, "bot"); speak(voiceCmd); return; }
       }
-
       if (data.imageUrl || data.editedImage) {
-        const imgDiv = document.createElement("div");
-        imgDiv.className = "msg bot";
-        const img = document.createElement("img");
-        img.src = data.imageUrl || ("data:image/png;base64," + data.editedImage);
-        img.style.maxWidth = "100%";
-        img.style.borderRadius = "12px";
-        imgDiv.appendChild(img);
-        chat.appendChild(imgDiv);
-        chat.scrollTop = chat.scrollHeight;
+        const imgDiv = document.createElement("div"); imgDiv.className = "msg bot";
+        const img = document.createElement("img"); img.src = data.imageUrl || ("data:image/png;base64," + data.editedImage);
+        img.style.maxWidth = "100%"; img.style.borderRadius = "12px"; imgDiv.appendChild(img); chat.appendChild(imgDiv); chat.scrollTop = chat.scrollHeight;
       }
-
-      const answer = data.reply  data.text  data.answer || (data.error ? "Ошибка: " + data.error : "Готово.");
-      addMsg(answer, "bot");
-      speak(answer);
-    } catch (err) {
-      addMsg("⚠️ Ошибка связи: " + err.message, "bot");
-    } finally {
-      isBusy = false;
-      stage.classList.remove("thinking");
-      hint.textContent = "Нажмите на робота или 🎤 (🔄 — непрерывный диалог)";
-    }
+      const answer = data.reply || data.text || data.answer || (data.error ? "Ошибка: " + data.error : "Готово.");
+      addMsg(answer, "bot"); speak(answer);
+    } catch (err) { addMsg("⚠️ Ошибка связи: " + err.message, "bot"); }
+    finally { isBusy = false; stage.classList.remove("thinking"); hint.textContent = "Нажмите на робота или 🎤 (🔄 — непрерывный диалог)"; }
   }
 
   function speak(text) {
-    if (isMuted  !window.speechSynthesis  !text) {
-      if (autoLoop) setTimeout(startVoiceDialog, 600);
-      return;
-    }
+    if (isMuted || !window.speechSynthesis || !text) { if (autoLoop) setTimeout(startVoiceDialog, 600); return; }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = langs[currentLangIdx].code;
     utter.onstart = () => stage.classList.add("speaking");
-    utter.onend = () => {
-      stage.classList.remove("speaking");
-      if (autoLoop) setTimeout(startVoiceDialog, 500);
-    };
+    utter.onend = () => { stage.classList.remove("speaking"); if (autoLoop) setTimeout(startVoiceDialog, 500); };
     utter.onerror = () => stage.classList.remove("speaking");
     window.speechSynthesis.speak(utter);
   }
