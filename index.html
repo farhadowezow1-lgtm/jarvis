@@ -1,4 +1,3 @@
-Папа:
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -141,7 +140,6 @@
     .visor {
       width: 70px;
 
-Папа:
 height: 44px;
       background: #060b14;
       border-radius: 14px;
@@ -302,7 +300,6 @@ height: 44px;
 </head>
 <body>
 
-Папа:
 <div class="header">
     <div class="brand">JARVIS</div>
     <div class="header-actions">
@@ -349,14 +346,14 @@ height: 44px;
     <input type="file" id="galInput" accept="image/*" style="display:none" onchange="handleFile(this)">
     <button class="round-btn" type="button" onclick="document.getElementById('camInput').click()">📷</button>
     <button class="round-btn" type="button" onclick="document.getElementById('galInput').click()">🖼</button>
-    Папа:
+  
 <input type="text" id="textInput" placeholder="Команда или вопрос..." onkeypress="if(event.key==='Enter') sendText()">
     <button class="round-btn" id="micBtn" type="button" onclick="startVoiceDialog()">🎤</button>
     <button class="round-btn" type="button" onclick="sendText()">➤</button>
   </div>
 
 <script>
-  const SCRIPT_URL = "https://google.com";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxrC2osQiBCG2oOaKtelrsQSqkzrTiIEQEawdjMKlyiTmNpPrWiX-6Ya-3ryM8mnGCaaA/exec";
 
   const stage = document.getElementById("robotStage");
   const hint = document.getElementById("hint");
@@ -463,7 +460,6 @@ height: 44px;
     const low = text.toLowerCase().trim();
     const digits = text.replace(/[^\d+]/g, "");
 
-Папа:
 if (low.includes("whatsapp") || low.includes("ватсап")) {
       if (digits.length >= 10) {
         window.open("https://wa.me" + digits.replace("+", ""), "_blank");
@@ -565,7 +561,6 @@ if (low.includes("whatsapp") || low.includes("ватсап")) {
         if (e.data && e.data.size > 0) audioChunks.push(e.data);
       };
 
-Папа:
 mediaRecorder.onstop = async () => {
         if (audioStream) {
           audioStream.getTracks().forEach((t) => t.stop());
