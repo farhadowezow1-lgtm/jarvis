@@ -1,3 +1,4 @@
+Папа:
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -10,6 +11,7 @@
       background: radial-gradient(circle at top, #132847 0%, #070d18 100%);
       color: #ffffff;
       height: 100dvh;
+      width: 100%;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -18,44 +20,43 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
+      padding: 8px;
       border-bottom: 1px solid rgba(0, 243, 255, 0.18);
-      background: rgba(7, 13, 24, 0.9);
-      gap: 6px;
+      background: rgba(7, 13, 24, 0.94);
+      gap: 4px;
     }
     .brand {
       font-weight: 800;
-      font-size: 15px;
-      letter-spacing: 1px;
+      font-size: 13px;
       color: #00f3ff;
       text-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
       white-space: nowrap;
     }
-    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .header-actions { display: flex; gap: 4px; align-items: center; }
     .pill-btn {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(0, 243, 255, 0.35);
       color: #fff;
-      padding: 5px 9px;
-      border-radius: 16px;
-      font-size: 12px;
+      padding: 4px 6px;
+      border-radius: 12px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
     .pill-btn.active {
-      background: rgba(0, 255, 136, 0.2);
+      background: rgba(0, 255, 136, 0.22);
       border-color: #00ff88;
       color: #00ff88;
     }
     .icon-btn {
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.07);
       color: #fff;
-      font-size: 14px;
+      font-size: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -66,34 +67,32 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px 10px 6px;
+      padding: 10px 8px 4px;
       flex-shrink: 0;
       perspective: 600px;
     }
     .robot-stage {
-      width: 116px;
-      height: 112px;
+      width: 104px;
+      height: 100px;
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
       animation: float3d 3.5s ease-in-out infinite;
-      transform-style: preserve-3d;
     }
     @keyframes float3d {
       0%, 100% { transform: translateY(0px) rotateY(-4deg); }
-      50% { transform: translateY(-6px) rotateY(4deg); }
+      50% { transform: translateY(-5px) rotateY(4deg); }
     }
-    .robot-stage:active { transform: scale(0.93); }
     .energy-ring {
       position: absolute;
       bottom: -4px;
-      width: 90px;
-      height: 16px;
+      width: 80px;
+      height: 14px;
       border-radius: 50%;
       border: 2px solid rgba(0, 243, 255, 0.4);
-      box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+      box-shadow: 0 0 14px rgba(0, 243, 255, 0.4);
       animation: ringPulse 2s infinite;
     }
     @keyframes ringPulse {
@@ -102,65 +101,64 @@
     }
     .antenna {
       width: 4px;
-      height: 16px;
-      background: linear-gradient(to top, #3b4b61, #00f3ff);
+      height: 14px;
+      background: #00f3ff;
       position: relative;
     }
     .antenna::before {
       content: "";
       position: absolute;
-      top: -6px;
+      top: -5px;
       left: -4px;
       width: 12px;
       height: 12px;
       border-radius: 50%;
       background: #00f3ff;
-      box-shadow: 0 0 14px #00f3ff;
+      box-shadow: 0 0 12px #00f3ff;
     }
     .robot-head {
-      width: 98px;
-      height: 74px;
+      width: 90px;
+      height: 68px;
       background: linear-gradient(145deg, #2e3b4e, #151c28);
       border: 2px solid #4c607a;
-      border-radius: 24px;
+      border-radius: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), inset 0 2px 6px rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
       position: relative;
     }
     .robot-head::before, .robot-head::after {
       content: "";
       position: absolute;
-      width: 9px;
-      height: 30px;
-
-background: linear-gradient(to bottom, #43556e, #242f3f);
-      border-radius: 5px;
-      border: 1px solid rgba(0, 243, 255, 0.25);
+      width: 8px;
+      height: 26px;
+      background: #354459;
+      border-radius: 4px;
     }
-    .robot-head::before { left: -11px; }
-    .robot-head::after { right: -11px; }
+    .robot-head::before { left: -10px; }
+    .robot-head::after { right: -10px; }
     .visor {
-      width: 76px;
-      height: 48px;
+      width: 70px;
+
+Папа:
+height: 44px;
       background: #060b14;
-      border-radius: 15px;
+      border-radius: 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 6px;
       border: 1px solid rgba(0, 243, 255, 0.35);
-      box-shadow: inset 0 0 12px rgba(0, 243, 255, 0.15);
     }
-    .eyes { display: flex; gap: 16px; }
+    .eyes { display: flex; gap: 14px; }
     .eye {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       background: #00f3ff;
       border-radius: 50%;
-      box-shadow: 0 0 12px #00f3ff;
+      box-shadow: 0 0 10px #00f3ff;
       animation: blink 4.5s infinite;
     }
     @keyframes blink {
@@ -168,12 +166,11 @@ background: linear-gradient(to bottom, #43556e, #242f3f);
       97% { transform: scaleY(0.1); }
     }
     .mouth {
-      width: 24px;
+      width: 22px;
       height: 4px;
       background: #00f3ff;
       border-radius: 4px;
       box-shadow: 0 0 8px #00f3ff;
-      transition: all 0.15s;
     }
     .robot-stage.listening .eye,
     .robot-stage.listening .mouth,
@@ -181,7 +178,7 @@ background: linear-gradient(to bottom, #43556e, #242f3f);
       background: #ff2a5f;
       box-shadow: 0 0 16px #ff2a5f;
     }
-    .robot-stage.listening .energy-ring { border-color: #ff2a5f; box-shadow: 0 0 18px #ff2a5f; }
+    .robot-stage.listening .energy-ring { border-color: #ff2a5f; }
     .robot-stage.thinking .eye {
       background: #ffbb00;
       box-shadow: 0 0 16px #ffbb00;
@@ -192,27 +189,27 @@ background: linear-gradient(to bottom, #43556e, #242f3f);
       border-radius: 8px;
       animation: talk 0.25s infinite alternate;
     }
-    @keyframes talk { from { height: 4px; width: 20px; } to { height: 11px; width: 28px; } }
+    @keyframes talk { from { height: 4px; width: 18px; } to { height: 10px; width: 26px; } }
     @keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }
     #hint {
-      margin-top: 8px;
-      font-size: 12px;
+      margin-top: 6px;
+      font-size: 11px;
       color: #8fa3bf;
       text-align: center;
     }
     .chat-box {
       flex: 1;
       overflow-y: auto;
-      padding: 10px 14px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
     .msg {
       max-width: 88%;
-      padding: 11px 14px;
-      border-radius: 16px;
-      font-size: 15px;
+      padding: 10px 13px;
+      border-radius: 15px;
+      font-size: 14px;
       line-height: 1.45;
       word-wrap: break-word;
     }
@@ -231,14 +228,14 @@ background: linear-gradient(to bottom, #43556e, #242f3f);
     .preview-bar {
       display: none;
       align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
+      gap: 6px;
+      padding: 6px 10px;
       background: rgba(15, 27, 46, 0.95);
       border-top: 1px solid rgba(0, 243, 255, 0.2);
     }
     .preview-bar img {
-      width: 44px;
-      height: 44px;
+      width: 38px;
+      height: 38px;
       object-fit: cover;
       border-radius: 8px;
       border: 1px solid #00f3ff;
@@ -248,37 +245,36 @@ background: linear-gradient(to bottom, #43556e, #242f3f);
       background: #17263d;
       color: #fff;
       border: 1px solid rgba(0, 243, 255, 0.35);
-      border-radius: 10px;
-      padding: 8px;
-      font-size: 13px;
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 12px;
     }
     .tool-btn {
       background: rgba(255, 65, 65, 0.25);
       color: #ff8585;
       border: 1px solid rgba(255, 65, 65, 0.4);
       border-radius: 8px;
-      padding: 8px 11px;
+      padding: 6px 9px;
       font-weight: bold;
       cursor: pointer;
     }
     .controls {
       display: flex;
       align-items: center;
-      gap: 7px;
-      padding: 9px 10px 15px;
+      gap: 5px;
+      padding: 8px 6px 14px;
       background: rgba(7, 13, 24, 0.96);
       border-top: 1px solid rgba(0, 243, 255, 0.18);
     }
     .round-btn {
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 1px solid rgba(0, 243, 255, 0.35);
       background: rgba(255, 255, 255, 0.08);
       color: #fff;
-      font-size: 17px;
-
-display: flex;
+      font-size: 15px;
+      display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
@@ -287,17 +283,17 @@ display: flex;
     .round-btn.recording {
       background: #ff2a5f;
       border-color: #ff2a5f;
-      box-shadow: 0 0 15px rgba(255, 42, 95, 0.8);
+      box-shadow: 0 0 14px rgba(255, 42, 95, 0.8);
     }
     #textInput {
       flex: 1;
       min-width: 0;
-      height: 40px;
-      border-radius: 20px;
+      height: 36px;
+      border-radius: 18px;
       border: 1px solid rgba(0, 243, 255, 0.3);
       background: rgba(255, 255, 255, 0.07);
       color: #fff;
-      padding: 0 13px;
+      padding: 0 11px;
       font-size: 14px;
       outline: none;
     }
@@ -306,11 +302,12 @@ display: flex;
 </head>
 <body>
 
-  <div class="header">
-    <div class="brand">JARVIS 3D</div>
+Папа:
+<div class="header">
+    <div class="brand">JARVIS</div>
     <div class="header-actions">
       <button class="pill-btn" id="devBtn" type="button" onclick="switchDevice()">📱 Т1</button>
-      <button class="pill-btn" id="autoBtn" type="button" onclick="toggleAutoLoop()">🔄 Авто: ВЫКЛ</button>
+      <button class="pill-btn" id="autoBtn" type="button" onclick="toggleAutoLoop()">🔄 Авто</button>
       <button class="pill-btn" id="langBtn" type="button" onclick="switchLang()">🇷🇺 RU</button>
       <button class="icon-btn" id="muteBtn" type="button" onclick="toggleMute()">🔊</button>
       <button class="icon-btn" type="button" onclick="clearChat()">🧹</button>
@@ -335,7 +332,7 @@ display: flex;
   </div>
 
   <div class="chat-box" id="chat">
-    <div class="msg bot">Системы 3D активны! Независимая память устройств, непрерывный диалог 🔄 и голосовые команды телефона готовы.</div>
+    <div class="msg bot">Системы 3D активны! Профили 📱 Т1/Т2, непрерывный диалог 🔄 и голосовые команды готовы.</div>
   </div>
 
   <div class="preview-bar" id="previewBar">
@@ -348,19 +345,18 @@ display: flex;
   </div>
 
   <div class="controls">
-    
-<div class="controls">
     <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(this)">
     <input type="file" id="galInput" accept="image/*" style="display:none" onchange="handleFile(this)">
     <button class="round-btn" type="button" onclick="document.getElementById('camInput').click()">📷</button>
     <button class="round-btn" type="button" onclick="document.getElementById('galInput').click()">🖼</button>
-    <input type="text" id="textInput" placeholder="Команда или вопрос..." onkeypress="if(event.key==='Enter') sendText()">
+    Папа:
+<input type="text" id="textInput" placeholder="Команда или вопрос..." onkeypress="if(event.key==='Enter') sendText()">
     <button class="round-btn" id="micBtn" type="button" onclick="startVoiceDialog()">🎤</button>
     <button class="round-btn" type="button" onclick="sendText()">➤</button>
   </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxrC2osQiBCG2oOaKtelrsQSqkzrTiIEQEawdjMKlyiTmNpPrWiX-6Ya-3ryM8mnGCaaA/exec";
+  const SCRIPT_URL = "https://google.com";
 
   const stage = document.getElementById("robotStage");
   const hint = document.getElementById("hint");
@@ -387,13 +383,13 @@ display: flex;
     deviceSlot = deviceSlot === "PHONE_1" ? "PHONE_2" : "PHONE_1";
     localStorage.setItem("jarvis_slot", deviceSlot);
     devBtn.textContent = deviceSlot === "PHONE_1" ? "📱 Т1" : "📱 Т2";
-    addMsg("Профиль устройства: " + (deviceSlot === "PHONE_1" ? "Телефон 1" : "Телефон 2"), "bot");
+    addMsg("Выбран профиль: " + (deviceSlot === "PHONE_1" ? "Телефон 1 (Т1)" : "Телефон 2 (Т2)"), "bot");
   }
 
   let autoLoop = false;
   function toggleAutoLoop() {
     autoLoop = !autoLoop;
-    autoBtn.textContent = autoLoop ? "🔄 Авто: ВКЛ" : "🔄 Авто: ВЫКЛ";
+    autoBtn.textContent = autoLoop ? "🔄 Авто: ВКЛ" : "🔄 Авто";
     autoBtn.classList.toggle("active", autoLoop);
     if (!autoLoop && isRecording && mediaRecorder) mediaRecorder.stop();
   }
@@ -456,7 +452,7 @@ display: flex;
     el.value = "";
   }
 
-function clearPhoto() {
+  function clearPhoto() {
     currentImgBase64 = null;
     previewImg.src = "";
     previewBar.style.display = "none";
@@ -467,7 +463,8 @@ function clearPhoto() {
     const low = text.toLowerCase().trim();
     const digits = text.replace(/[^\d+]/g, "");
 
-    if (low.includes("whatsapp") || low.includes("ватсап")) {
+Папа:
+if (low.includes("whatsapp") || low.includes("ватсап")) {
       if (digits.length >= 10) {
         window.open("https://wa.me" + digits.replace("+", ""), "_blank");
         return "Открываю WhatsApp для номера " + digits;
@@ -564,11 +561,12 @@ function clearPhoto() {
         : "audio/mp4";
       mediaRecorder = new MediaRecorder(audioStream, { mimeType });
 
-mediaRecorder.ondataavailable = (e) => {
+      mediaRecorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) audioChunks.push(e.data);
       };
 
-      mediaRecorder.onstop = async () => {
+Папа:
+mediaRecorder.onstop = async () => {
         if (audioStream) {
           audioStream.getTracks().forEach((t) => t.stop());
           audioStream = null;
