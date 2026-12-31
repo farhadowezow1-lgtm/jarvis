@@ -73,7 +73,7 @@
   </div>
   <div class="controls">
     <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(this)">
-    <input type="file" id="galInput" accept="image/*" style="display:none" onchange="handleFile(this)">
+    <input type="file" id="galInput" accept="image/*" multiple style="display:none" onchange="handleFile(this)">
     <button class="round-btn" type="button" onclick="document.getElementById('camInput').click()">📷</button>
     <button class="round-btn" type="button" onclick="document.getElementById('galInput').click()">🖼</button>
     <input type="text" id="textInput" placeholder="Команда или вопрос..." onkeypress="if(event.key==='Enter') sendText()">
@@ -105,22 +105,59 @@
     if (!autoLoop && isRecording && mediaRecorder) mediaRecorder.stop();
   }
 
-  let currentLangIdx = 0, currentImgBase64 = null, currentImgMime = "image/jpeg", isMuted = false, mediaRecorder = null, audioChunks = [], isRecording = false, audioStream = null, isBusy = false;
+   let currentLangIdx = 0, selectedImages = [], isMuted = false, mediaRecorder = null, audioChunks = [], isRecording = false, audioStream = null, isBusy = false;
   const langs = [{ code: "ru-RU", label: "🇷🇺 RU" }, { code: "tr-TR", label: "🇹🇷 TR" }, { code: "en-US", label: "🇬🇧 EN" }];
 
   function switchLang() { currentLangIdx = (currentLangIdx + 1) % langs.length; langBtn.textContent = langs[currentLangIdx].label; }
   function toggleMute() { isMuted = !isMuted; muteBtn.textContent = isMuted ? "🔇" : "🔊"; if (isMuted && window.speechSynthesis) { window.speechSynthesis.cancel(); stage.classList.remove("speaking"); } }
   function clearChat() { chat.innerHTML = '<div class="msg bot">Чат очищен. Готов к работе!</div>'; clearPhoto(); }
-  function addMsg(text, sender) { const div = document.createElement("div"); div.className = "msg " + sender; div.textContent = text; chat.appendChild(div); chat.scrollTop = chat.scrollHeight; }
+    function getTimeStr() {
+    const now = new Date();
+    return String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + ":" + String(now.getSeconds()).padStart(2, "0");
+  }
+
+  function addMsg(text, sender, extraTime) {
+    const div = document.createElement("div");
+    div.className = "msg " + sender;
+
+    const body = document.createElement("div");
+    body.textContent = text;
+    div.appendChild(body);
+
+    const timeTag = document.createElement("div");
+    timeTag.style.fontSize = "10px";
+    timeTag.style.opacity = "0.6";
+    timeTag.style.marginTop = "4px";
+    timeTag.style.textAlign = sender === "user" ? "right" : "left";
+    timeTag.textContent = extraTime || getTimeStr();
+    div.appendChild(timeTag);
+
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
 
   function handleFile(el) {
-    const file = el.files && el.files[0]; if (!file) return;
-    currentImgMime = file.type || "image/jpeg";
-    const reader = new FileReader();
-    reader.onload = function(e) { previewImg.src = e.target.result; currentImgBase64 = e.target.result.split(",")[1]; previewBar.style.display = "flex"; hint.textContent = "Фото готово. Напишите задачу или нажмите ➤"; };
-    reader.readAsDataURL(file); el.value = "";
+    const files = el.files;
+    if (!files || !files.length) return;
+    Array.from(files).slice(0, 6).forEach((file) => {
+      const mime = file.type || "image/jpeg";
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        selectedImages.push({ mimeType: mime, data: e.target.result.split(",")[1], url: e.target.result });
+        previewImg.src = e.target.result;
+        previewBar.style.display = "flex";
+        hint.textContent = "Выбрано фото: " + selectedImages.length + " шт. (можно добавить ещё до 6)";
+      };
+      reader.readAsDataURL(file);
+    });
+    el.value = "";
   }
-  function clearPhoto() { currentImgBase64 = null; previewImg.src = ""; previewBar.style.display = "none"; }
+
+  function clearPhoto() {
+    selectedImages = [];
+    previewImg.src = "";
+    previewBar.style.display = "none";
+  }
 
   function checkPhoneCommand(text) {
     if (!text) return null;
@@ -136,20 +173,29 @@
   }
 
   async function sendText() {
-    if (isBusy) return;
     const text = input.value.trim();
-    if (!text && !currentImgBase64) return;
-    addMsg(text || (photoMode.value === "edit_photo" ? "🎨 Заменить фон" : "🔍 Анализ фото"), "user");
+    if (!text && !selectedImages.length) return;
+    const countLabel = selectedImages.length ? " [Фото: " + selectedImages.length + " шт.]" : "";
+    addMsg((text || (photoMode.value === "edit_photo" ? "🎨 Заменить фон" : "🔍 Анализ фото")) + countLabel, "user");
     input.value = "";
     const localCmd = text ? checkPhoneCommand(text) : null;
-    if (localCmd && !currentImgBase64) { addMsg(localCmd, "bot"); speak(localCmd); return; }
-    const payload = { externalApp: true, deviceId: deviceSlot + "_" + uniqueBrowserId, text: text, lang: langs[currentLangIdx].code, mode: currentImgBase64 ? photoMode.value : "chat", image: currentImgBase64, mimeType: currentImgMime };
+    if (localCmd && !selectedImages.length) { addMsg(localCmd, "bot"); speak(localCmd); return; }
+    const imgsToSend = selectedImages.map(i => ({ mimeType: i.mimeType, data: i.data }));
+    const payload = {
+      externalApp: true,
+      deviceId: deviceSlot + "_" + uniqueBrowserId,
+      text: text,
+      lang: langs[currentLangIdx].code,
+      mode: imgsToSend.length ? photoMode.value : "chat",
+      images: imgsToSend,
+      image: imgsToSend.length ? imgsToSend[0].data : null,
+      mimeType: imgsToSend.length ? imgsToSend[0].mimeType : "image/jpeg"
+    };
     clearPhoto();
-    await sendToServer(payload);
+    sendToServer(payload);
   }
 
   async function startVoiceDialog() {
-    if (isBusy) return;
     if (isRecording && mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); isRecording = false; micBtn.classList.remove("recording"); stage.classList.remove("listening"); hint.textContent = "Обработка голоса..."; return; }
     if (isRecording) return;
     try {
@@ -165,9 +211,20 @@
         if (blob.size < 500) { hint.textContent = "Запись слишком короткая."; return; }
         const reader = new FileReader();
         reader.onloadend = async () => {
-          const payload = { externalApp: true, deviceId: deviceSlot + "_" + uniqueBrowserId, audio: reader.result.split(",")[1], audioMime: mimeType.split(";")[0], lang: langs[currentLangIdx].code, mode: currentImgBase64 ? photoMode.value : "voice", image: currentImgBase64, mimeType: currentImgMime };
+          const imgsToSend = selectedImages.map(i => ({ mimeType: i.mimeType, data: i.data }));
+          const payload = {
+            externalApp: true,
+            deviceId: deviceSlot + "_" + uniqueBrowserId,
+            audio: reader.result.split(",")[1],
+            audioMime: mimeType.split(";")[0],
+            lang: langs[currentLangIdx].code,
+            mode: imgsToSend.length ? photoMode.value : "voice",
+            images: imgsToSend,
+            image: imgsToSend.length ? imgsToSend[0].data : null,
+            mimeType: imgsToSend.length ? imgsToSend[0].mimeType : "image/jpeg"
+          };
           clearPhoto();
-          await sendToServer(payload);
+          sendToServer(payload);
         };
         reader.readAsDataURL(blob);
       };
@@ -175,16 +232,23 @@
     } catch (err) { isRecording = false; hint.textContent = "Нет доступа к микрофону."; }
   }
 
+  let activeRequests = 0;
   async function sendToServer(payload) {
-    isBusy = true; stage.classList.add("thinking"); hint.textContent = "JARVIS думает...";
+    const startTime = Date.now();
+    activeRequests++;
+    stage.classList.add("thinking");
+    hint.textContent = "JARVIS думает... (можно писать дальше)";
     try {
       const response = await fetch(SCRIPT_URL, { method: "POST", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
       if (!response.ok) throw new Error("HTTP " + response.status);
       const data = JSON.parse(await response.text());
+      const sec = ((Date.now() - startTime) / 1000).toFixed(1);
+      const stamp = getTimeStr() + " • за " + sec + " сек";
+
       if (data.userText) {
         addMsg(data.userText, "user");
         const voiceCmd = checkPhoneCommand(data.userText);
-        if (voiceCmd) { addMsg(voiceCmd, "bot"); speak(voiceCmd); return; }
+        if (voiceCmd) { addMsg(voiceCmd, "bot", stamp); speak(voiceCmd); return; }
       }
       if (data.imageUrl || data.editedImage) {
         const imgDiv = document.createElement("div"); imgDiv.className = "msg bot";
@@ -192,10 +256,19 @@
         img.style.maxWidth = "100%"; img.style.borderRadius = "12px"; imgDiv.appendChild(img); chat.appendChild(imgDiv); chat.scrollTop = chat.scrollHeight;
       }
       const answer = data.reply || data.text || data.answer || (data.error ? "Ошибка: " + data.error : "Готово.");
-      addMsg(answer, "bot"); speak(answer);
-    } catch (err) { addMsg("⚠️ Ошибка связи: " + err.message, "bot"); }
-    finally { isBusy = false; stage.classList.remove("thinking"); hint.textContent = "Нажмите на робота или 🎤 (🔄 — непрерывный диалог)"; }
+      addMsg(answer, "bot", stamp);
+      speak(answer);
+    } catch (err) {
+      addMsg("⚠️ Ошибка связи: " + err.message, "bot");
+    } finally {
+      activeRequests = Math.max(0, activeRequests - 1);
+      if (activeRequests === 0) {
+        stage.classList.remove("thinking");
+        hint.textContent = "Нажмите на робота или 🎤 (🔄 — непрерывный диалог)";
+      }
+    }
   }
+
 
   function speak(text) {
     if (isMuted || !window.speechSynthesis || !text) { if (autoLoop) setTimeout(startVoiceDialog, 600); return; }
